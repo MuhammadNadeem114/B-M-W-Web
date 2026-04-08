@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMW — The Ultimate Driving Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300&family=Barlow+Condensed:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:#000;--white:#fff;--blue:#1c69d4;--blue2:#0653b6;
+  --silver:#c8c8c8;--gold:#b8943f;
+  --font-display:'Bebas Neue',sans-serif;
+  --font-body:'Barlow',sans-serif;
+  --font-cond:'Barlow Condensed',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:#000;color:#fff;font-family:var(--font-body);overflow-x:hidden;cursor:none;padding-top:80px}
+
+/* CURSOR */
+#cursor{position:fixed;width:12px;height:12px;background:#fff;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s;mix-blend-mode:difference}
+#cursor-trail{position:fixed;width:40px;height:40px;border:1px solid rgba(255,255,255,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease}
+body:hover #cursor{opacity:1}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:10000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s,visibility .8s}
+#loader.hide{opacity:0;visibility:hidden}
+.loader-logo{font-family:var(--font-display);font-size:4rem;letter-spacing:.2em;color:#fff;margin-bottom:2rem;opacity:0;animation:loaderFade 1s .3s forwards}
+.loader-bar-wrap{width:200px;height:1px;background:rgba(255,255,255,.15);overflow:hidden}
+.loader-bar{height:100%;background:var(--blue);width:0;animation:loaderFill 2s .5s ease forwards}
+.loader-pct{font-family:var(--font-cond);font-size:.75rem;letter-spacing:.2em;color:rgba(255,255,255,.4);margin-top:.75rem;opacity:0;animation:loaderFade 1s .5s forwards}
+@keyframes loaderFill{to{width:100%}}
+@keyframes loaderFade{to{opacity:1}}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 3rem;display:flex;align-items:center;justify-content:space-between;transition:all .5s;background:rgba(0,0,0,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-logo{display:flex;align-items:center;gap:1rem}
+.bmw-roundel{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.2);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1c69d4 50%,#fff 50%)}
+.bmw-roundel::before{content:'';position:absolute;top:50%;left:0;right:0;height:50%;background:#fff;transform:translateY(0)}
+.bmw-roundel::after{content:'BMW';position:absolute;font-family:var(--font-display);font-size:.45rem;letter-spacing:.08em;color:#000;z-index:2;line-height:1;background:none}
+.roundel-svg{width:48px;height:48px}
+.nav-brand{font-family:var(--font-display);font-size:1.6rem;letter-spacing:.25em;color:#fff}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{font-family:var(--font-cond);font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.65);text-decoration:none;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--blue);transition:width .3s}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{width:100%}
+.nav-cta{font-family:var(--font-cond);font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;color:#fff;border:none;padding:.55rem 1.5rem;transition:all .3s;background:var(--blue)}
+.nav-cta:hover{background:#2579e8;color:#fff}
+
+/* ── HERO ── */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+#hero-canvas{position:absolute;inset:0;z-index:0}
+.hero-bg-video{position:absolute;inset:0;z-index:0}
+/* Animated gradient mesh */
+.hero-mesh{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(28,105,212,.18),transparent 70%),radial-gradient(ellipse 50% 40% at 20% 80%,rgba(28,105,212,.08),transparent),radial-gradient(ellipse 40% 50% at 80% 20%,rgba(200,200,200,.04),transparent)}
+.hero-grid{position:absolute;inset:0;z-index:1;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:80px 80px}
+.hero-vignette{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse 100% 100% at 50% 50%,transparent 40%,rgba(0,0,0,.8) 100%)}
+
+/* The 3D car placeholder — SVG-based */
+.hero-car-wrap{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hero-car{width:75vw;max-width:900px;transform:translateY(20px) rotateY(-5deg);animation:carFloat 6s ease-in-out infinite;filter:drop-shadow(0 40px 80px rgba(28,105,212,.3))}
+@keyframes carFloat{0%,100%{transform:translateY(0px) rotateY(-3deg)}50%{transform:translateY(-18px) rotateY(3deg)}}
+
+.hero-content{position:relative;z-index:5;text-align:center;pointer-events:none}
+.hero-eyebrow{font-family:var(--font-cond);font-size:.78rem;letter-spacing:.35em;text-transform:uppercase;color:var(--blue);margin-bottom:1.5rem;opacity:0;animation:heroUp 1s 2.8s cubic-bezier(.16,1,.3,1) forwards}
+.hero-title{font-family:var(--font-display);font-size:clamp(5rem,14vw,13rem);line-height:.88;letter-spacing:.03em;margin-bottom:1.5rem;overflow:hidden}
+.hero-title .word{display:block;clip-path:inset(0 0 100% 0);animation:clipReveal 1.2s cubic-bezier(.16,1,.3,1) forwards}
+.hero-title .word:nth-child(1){animation-delay:2.9s}
+.hero-title .word:nth-child(2){animation-delay:3.05s;color:var(--blue)}
+.hero-title .word:nth-child(3){animation-delay:3.2s}
+@keyframes clipReveal{to{clip-path:inset(0 0 0% 0)}}
+.hero-sub{font-family:var(--font-cond);font-size:1.1rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:3rem;opacity:0;animation:heroUp 1s 3.5s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes heroUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero-btns{display:flex;gap:1.25rem;justify-content:center;opacity:0;animation:heroUp 1s 3.7s cubic-bezier(.16,1,.3,1) forwards}
+.btn-primary-hero{background:var(--blue);color:#fff;padding:.85rem 2.5rem;font-family:var(--font-cond);font-size:.82rem;letter-spacing:.15em;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.btn-primary-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:translateX(-100%);transition:transform .5s}
+.btn-primary-hero:hover::before{transform:translateX(100%)}
+.btn-primary-hero:hover{background:#2579e8;transform:translateY(-2px);box-shadow:0 20px 60px rgba(28,105,212,.5)}
+.btn-outline-hero{background:transparent;color:#fff;padding:.85rem 2.5rem;font-family:var(--font-cond);font-size:.82rem;letter-spacing:.15em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3);cursor:pointer;transition:all .3s}
+.btn-outline-hero:hover{border-color:#fff;background:rgba(255,255,255,.05);transform:translateY(-2px)}
+
+.hero-scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6rem;opacity:0;animation:heroUp 1s 4.2s forwards}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,rgba(255,255,255,.6),transparent);animation:scrollPulse 2s infinite}
+@keyframes scrollPulse{0%{transform:scaleY(0);transform-origin:top;opacity:0}50%{opacity:1}100%{transform:scaleY(1);transform-origin:bottom;opacity:0}}
+.scroll-txt{font-family:var(--font-cond);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.hero-corner-text{position:absolute;bottom:3rem;right:3rem;z-index:5;text-align:right;opacity:0;animation:heroUp 1s 4s forwards}
+.hero-corner-text p{font-family:var(--font-cond);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.3);line-height:1.8}
+
+/* ── SCROLL SECTIONS ── */
+
+/* MASK REVEAL SECTION */
+#reveal-section{position:relative;height:300vh;background:#000}
+.reveal-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.reveal-bg{position:absolute;inset:0;background:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="g" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="%231c69d4" stop-opacity="0.3"/><stop offset="100%" stop-color="%23000" stop-opacity="1"/></radialGradient></defs><rect width="1200" height="800" fill="%23050810"/><rect width="1200" height="800" fill="url(%23g)"/></svg>') center/cover}
+.mask-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mask-text h2{font-family:var(--font-display);font-size:clamp(4rem,12vw,11rem);letter-spacing:.04em;text-align:center;line-height:.9;background:linear-gradient(135deg,#fff 30%,rgba(255,255,255,.15));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.mask-overlay{position:absolute;inset:0;background:#000;transform-origin:top;will-change:transform}
+.mask-car-reveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0}
+.reveal-car-img{width:80vw;max-width:1000px;filter:drop-shadow(0 0 120px rgba(28,105,212,.5))}
+
+/* SPECS SECTION */
+#specs{padding:10rem 0;background:#000;position:relative;overflow:hidden}
+#specs::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent)}
+.specs-inner{max-width:1400px;margin:0 auto;padding:0 4rem}
+.specs-header{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:end;margin-bottom:6rem}
+.specs-eyebrow{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem}
+.specs-title{font-family:var(--font-display);font-size:clamp(3rem,6vw,6rem);line-height:.92;letter-spacing:.02em}
+.specs-title em{font-style:italic;color:var(--blue);font-family:'Barlow',sans-serif;font-weight:100}
+.specs-desc{font-size:1rem;color:rgba(255,255,255,.5);line-height:1.85;font-weight:300}
+.specs-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid rgba(255,255,255,.08)}
+.spec-num{padding:3rem;border-right:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;transition:background .4s}
+.spec-num:last-child{border:none}
+.spec-num:hover{background:rgba(28,105,212,.08)}
+.spec-num::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.spec-num:hover::before{transform:scaleX(1)}
+.spec-val{font-family:var(--font-display);font-size:clamp(3rem,5vw,5rem);line-height:1;color:#fff;margin-bottom:.25rem}
+.spec-val span{font-size:1.5rem;color:var(--blue)}
+.spec-label{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.spec-desc{font-size:.82rem;color:rgba(255,255,255,.25);margin-top:.5rem;line-height:1.5}
+
+/* HORIZONTAL SCROLL CARS */
+#models{position:relative;background:#050508;padding:8rem 0}
+.models-header{max-width:1400px;margin:0 auto;padding:0 4rem;margin-bottom:4rem}
+.models-eyebrow{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem}
+.models-title{font-family:var(--font-display);font-size:clamp(3rem,6vw,6rem);letter-spacing:.02em;line-height:.92}
+.models-sub{font-size:.9rem;color:rgba(255,255,255,.35);margin-top:1rem;font-family:var(--font-cond);letter-spacing:.08em}
+
+/* Horizontal Scroll Track */
+#h-scroll-section{position:relative;height:300vh}
+.h-scroll-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+.h-scroll-track{display:flex;gap:3rem;padding:0 10vw;will-change:transform;transition:transform .05s linear}
+.model-card{flex-shrink:0;width:420px;position:relative;cursor:pointer}
+.model-card-inner{background:#0a0a10;border:1px solid rgba(255,255,255,.07);overflow:hidden;transition:all .4s cubic-bezier(.16,1,.3,1)}
+.model-card:hover .model-card-inner{border-color:rgba(28,105,212,.4);transform:translateY(-8px);box-shadow:0 40px 80px rgba(0,0,0,.8),0 0 40px rgba(28,105,212,.15)}
+.model-img{height:260px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#0a0a18,#050508)}
+.model-img-glow{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(60px);opacity:.3;transition:opacity .4s}
+.model-card:hover .model-img-glow{opacity:.6}
+.model-car-svg{width:360px;height:auto;position:relative;z-index:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.8));transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.model-card:hover .model-car-svg{transform:scale(1.06) translateY(-5px)}
+.model-info{padding:1.75rem 2rem}
+.model-series{font-family:var(--font-cond);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--blue);margin-bottom:.4rem}
+.model-name{font-family:var(--font-display);font-size:1.8rem;letter-spacing:.03em;margin-bottom:.3rem}
+.model-tagline{font-size:.82rem;color:rgba(255,255,255,.35);font-weight:300;margin-bottom:1.25rem;font-family:var(--font-cond);letter-spacing:.05em}
+.model-stats{display:flex;gap:2rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.mstat{display:flex;flex-direction:column;gap:.2rem}
+.mstat-val{font-family:var(--font-cond);font-size:1.1rem;font-weight:700;color:#fff}
+.mstat-lbl{font-family:var(--font-cond);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.25)}
+.model-price{display:flex;align-items:center;justify-content:space-between}
+.mprice{font-family:var(--font-display);font-size:1.4rem;color:#fff}
+.mprice-from{font-size:.65rem;font-family:var(--font-cond);color:rgba(255,255,255,.3);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:.1rem}
+.model-btn{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);border:1px solid rgba(28,105,212,.4);padding:.45rem 1.1rem;transition:all .3s;background:transparent;cursor:pointer}
+.model-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* SVG Cars */
+.car-svg-m4{fill:none;stroke-width:.5}
+
+/* PARALLAX FULL SCREEN */
+#parallax-section{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.parallax-bg{position:absolute;inset:-20%;background:linear-gradient(135deg,#020408,#050d1a,#000);will-change:transform}
+.parallax-lines{position:absolute;inset:0;overflow:hidden}
+.p-line{position:absolute;height:1px;background:linear-gradient(90deg,transparent,rgba(28,105,212,.4),transparent);width:100%}
+.parallax-content{position:relative;z-index:2;text-align:center;max-width:900px;padding:2rem}
+.pq-label{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.2);margin-bottom:2rem;display:flex;align-items:center;justify-content:center;gap:1rem}
+.pq-label::before,.pq-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
+.pq-quote{font-family:'Barlow',sans-serif;font-size:clamp(1.8rem,4vw,3.5rem);font-weight:100;font-style:italic;line-height:1.3;color:rgba(255,255,255,.85);margin-bottom:2rem}
+.pq-quote strong{font-weight:900;font-style:normal;color:#fff}
+.pq-attr{font-family:var(--font-cond);font-size:.78rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+/* Floating numbers */
+.float-num{position:absolute;font-family:var(--font-display);font-size:20vw;color:rgba(255,255,255,.015);pointer-events:none;user-select:none;z-index:1}
+.fn1{top:-5%;left:-5%}
+.fn2{bottom:-10%;right:-5%}
+
+/* TECH SECTION */
+#tech{padding:10rem 0;background:#000;position:relative}
+.tech-inner{max-width:1400px;margin:0 auto;padding:0 4rem}
+.tech-layout{display:grid;grid-template-columns:1fr 1fr;gap:8rem;align-items:center}
+.tech-visual{position:relative;height:600px;display:flex;align-items:center;justify-content:center}
+.tech-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.t-ring{position:absolute;border:1px solid;border-radius:50%;animation:ringRotate var(--dur,8s) linear infinite}
+.t-ring:nth-child(1){width:520px;height:520px;border-color:rgba(28,105,212,.15);--dur:25s}
+.t-ring:nth-child(2){width:380px;height:380px;border-color:rgba(28,105,212,.2);--dur:18s;animation-direction:reverse}
+.t-ring:nth-child(3){width:260px;height:260px;border-color:rgba(28,105,212,.3);--dur:12s}
+.t-ring:nth-child(4){width:150px;height:150px;border-color:rgba(28,105,212,.5);--dur:8s;animation-direction:reverse}
+@keyframes ringRotate{to{transform:rotate(360deg)}}
+.tech-center{position:relative;z-index:2;width:80px;height:80px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1rem;letter-spacing:.1em;box-shadow:0 0 40px rgba(28,105,212,.6),0 0 80px rgba(28,105,212,.3)}
+.tech-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 15px var(--blue)}
+.tech-content .tech-eyebrow{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem}
+.tech-content h2{font-family:var(--font-display);font-size:clamp(3rem,5vw,5rem);line-height:.9;letter-spacing:.02em;margin-bottom:1.5rem}
+.tech-content p{font-size:.95rem;color:rgba(255,255,255,.5);line-height:1.85;font-weight:300;margin-bottom:2.5rem}
+.tech-features{display:flex;flex-direction:column;gap:.75rem}
+.tf{display:flex;align-items:flex-start;gap:1rem;padding:1rem 1.25rem;border:1px solid rgba(255,255,255,.06);transition:all .3s;cursor:default}
+.tf:hover{border-color:rgba(28,105,212,.35);background:rgba(28,105,212,.05);transform:translateX(6px)}
+.tf-icon{width:36px;height:36px;background:rgba(28,105,212,.15);border:1px solid rgba(28,105,212,.3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.tf-title{font-family:var(--font-cond);font-size:.85rem;font-weight:700;letter-spacing:.05em;margin-bottom:.2rem}
+.tf-desc{font-size:.78rem;color:rgba(255,255,255,.35);line-height:1.5}
+
+/* FULLSCREEN VIDEO FEEL */
+#cinematic{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000}
+.cinematic-bg{position:absolute;inset:0;background:radial-gradient(ellipse 120% 80% at 50% 100%,rgba(28,105,212,.25),transparent 60%),linear-gradient(to bottom,#000 0%,#050d1a 50%,#000 100%)}
+.cinematic-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(28,105,212,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(28,105,212,.05) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 80% at 50% 100%,black,transparent)}
+.cinematic-car{position:absolute;width:90vw;max-width:1200px;bottom:-5%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 -40px 100px rgba(28,105,212,.4))}
+.cinematic-content{position:relative;z-index:2;text-align:center;padding-bottom:20vh}
+.cin-label{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:1rem}
+.cin-title{font-family:var(--font-display);font-size:clamp(3.5rem,8vw,7rem);letter-spacing:.05em;line-height:.92;margin-bottom:1.5rem}
+.cin-title .blue{color:var(--blue)}
+.cin-sub{font-size:.9rem;color:rgba(255,255,255,.4);font-family:var(--font-cond);letter-spacing:.15em;text-transform:uppercase}
+.cin-btns{display:flex;gap:1rem;justify-content:center;margin-top:2.5rem}
+
+/* GALLERY */
+#gallery{padding:8rem 0;background:#000}
+.gallery-header{max-width:1400px;margin:0 auto;padding:0 4rem;margin-bottom:4rem;display:flex;align-items:flex-end;justify-content:space-between}
+.gallery-eyebrow{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem}
+.gallery-title{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,5rem);letter-spacing:.02em;line-height:.92}
+.gallery-sub{font-size:.82rem;color:rgba(255,255,255,.3);font-family:var(--font-cond);letter-spacing:.08em}
+.gallery-grid{max-width:1400px;margin:0 auto;padding:0 4rem;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:300px 300px;gap:1.5rem}
+.g-item{position:relative;overflow:hidden;background:#0a0a10;cursor:pointer}
+.g-item::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.85));z-index:1;opacity:0;transition:opacity .4s}
+.g-item:hover::before{opacity:1}
+.g-item-label{position:absolute;bottom:1.5rem;left:1.5rem;z-index:2;transform:translateY(10px);opacity:0;transition:all .4s}
+.g-item:hover .g-item-label{opacity:1;transform:none}
+.g-item-label span{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.g-large{grid-row:span 2}
+.g-bg{position:absolute;inset:0;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.g-item:hover .g-bg{transform:scale(1.06)}
+.g1{background:linear-gradient(135deg,#05080f,#0a1020);display:flex;align-items:center;justify-content:center}
+.g2{background:linear-gradient(135deg,#080508,#12080f);display:flex;align-items:center;justify-content:center}
+.g3{background:linear-gradient(135deg,#060808,#0a1010);display:flex;align-items:center;justify-content:center}
+.g4{background:linear-gradient(135deg,#050808,#0a1210);display:flex;align-items:center;justify-content:center}
+.g5{background:linear-gradient(135deg,#080508,#15080a);display:flex;align-items:center;justify-content:center}
+.g-icon{font-size:5rem;filter:drop-shadow(0 0 30px rgba(28,105,212,.4));transition:transform .4s}
+.g-item:hover .g-icon{transform:scale(1.1)}
+
+/* CONFIGURATOR TEASER */
+#config{padding:10rem 0;background:linear-gradient(to bottom,#000,#030610,#000);position:relative;overflow:hidden}
+.config-bg-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(28,105,212,.2),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.config-inner{max-width:1000px;margin:0 auto;padding:0 4rem;text-align:center;position:relative;z-index:1}
+.config-eyebrow{font-family:var(--font-cond);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;display:flex;align-items:center;justify-content:center;gap:1rem}
+.config-eyebrow::before,.config-eyebrow::after{content:'';width:60px;height:1px;background:rgba(28,105,212,.4)}
+.config-title{font-family:var(--font-display);font-size:clamp(3rem,7vw,7rem);letter-spacing:.03em;line-height:.9;margin-bottom:1.5rem}
+.config-sub{font-size:1rem;color:rgba(255,255,255,.4);font-weight:300;line-height:1.8;max-width:600px;margin:0 auto 3rem}
+/* Color selector */
+.color-selector{display:flex;align-items:center;justify-content:center;gap:1rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.color-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;transition:all .3s;border:2px solid transparent;position:relative}
+.color-dot.active,.color-dot:hover{transform:scale(1.25);border-color:#fff;box-shadow:0 0 15px rgba(255,255,255,.3)}
+.color-dot::after{content:attr(data-name);position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-family:var(--font-cond);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);white-space:nowrap;opacity:0;transition:opacity .2s}
+.color-dot:hover::after{opacity:1}
+.config-car-display{height:300px;display:flex;align-items:center;justify-content:center;margin-bottom:2rem;position:relative}
+.config-car{width:60vw;max-width:700px;transition:filter .6s;filter:drop-shadow(0 30px 80px rgba(0,0,0,.8))}
+
+/* MARQUEE STRIP */
+.marquee-section{padding:3rem 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);overflow:hidden;background:#050508}
+.marquee-track{display:flex;gap:3rem;animation:marqMove 20s linear infinite;white-space:nowrap}
+.marq-item{font-family:var(--font-display);font-size:2.5rem;letter-spacing:.08em;color:rgba(255,255,255,.07);flex-shrink:0;display:flex;align-items:center;gap:3rem}
+.marq-item span{color:rgba(28,105,212,.25);font-size:1rem;letter-spacing:0}
+@keyframes marqMove{to{transform:translateX(-50%)}}
+
+/* FOOTER */
+footer{background:#000;border-top:1px solid rgba(255,255,255,.07);padding:5rem 4rem 3rem}
+.footer-inner{max-width:1400px;margin:0 auto}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;margin-bottom:4rem}
+.footer-logo-area .f-logo{font-family:var(--font-display);font-size:2.5rem;letter-spacing:.15em;color:#fff;margin-bottom:.75rem}
+.footer-logo-area p{font-size:.82rem;color:rgba(255,255,255,.3);line-height:1.75;max-width:280px;font-weight:300}
+.f-col h5{font-family:var(--font-cond);font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:1.25rem}
+.f-col ul{list-style:none;display:flex;flex-direction:column;gap:.65rem}
+.f-col a{font-size:.85rem;color:rgba(255,255,255,.35);transition:color .2s;letter-spacing:.02em}
+.f-col a:hover{color:#fff}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;border-top:1px solid rgba(255,255,255,.06)}
+.footer-bottom p{font-family:var(--font-cond);font-size:.72rem;color:rgba(255,255,255,.2);letter-spacing:.08em;text-transform:uppercase}
+.footer-socials{display:flex;gap:.75rem}
+.fsoc{width:36px;height:36px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:rgba(255,255,255,.3);transition:all .2s;cursor:pointer}
+.fsoc:hover{border-color:var(--blue);color:var(--blue)}
+
+/* REVEAL ANIMATIONS */
+.anim-up{opacity:0;transform:translateY(50px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.anim-up.in{opacity:1;transform:none}
+.anim-left{opacity:0;transform:translateX(-50px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.anim-left.in{opacity:1;transform:none}
+.anim-right{opacity:0;transform:translateX(50px);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+.anim-right.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav .nav-links,.nav-cta{display:none}
+  .specs-header,.tech-layout,.footer-top{grid-template-columns:1fr;gap:3rem}
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .g-large{grid-row:span 1}
+  .specs-numbers{grid-template-columns:1fr}
+  .specs-inner,.tech-inner,.gallery-header,.gallery-grid,.models-header{padding:0 1.5rem}
+  .footer-top{gap:2rem}.footer-inner{padding:0 1.5rem}
+  nav{padding:1rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">BMW</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-pct">Loading Experience...</div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <svg class="roundel-svg" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="22" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+      <circle cx="24" cy="24" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width=".5"/>
+      <clipPath id="circ"><circle cx="24" cy="24" r="17"/></clipPath>
+      <g clip-path="url(#circ)">
+        <rect x="7" y="7" width="17" height="17" fill="#1c69d4"/>
+        <rect x="24" y="7" width="17" height="17" fill="#fff"/>
+        <rect x="7" y="24" width="17" height="17" fill="#fff"/>
+        <rect x="24" y="24" width="17" height="17" fill="#1c69d4"/>
+      </g>
+      <circle cx="24" cy="24" r="17" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width=".5"/>
+      <text x="24" y="27" text-anchor="middle" font-family="Barlow Condensed" font-size="5" font-weight="700" fill="#1a1a1a" letter-spacing="1">BMW</text>
+    </svg>
+    <span class="nav-brand">BMW</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#models">Models</a></li>
+    <li><a href="#specs">Performance</a></li>
+    <li><a href="#tech">Technology</a></li>
+    <li><a href="#config">Configure</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+  </ul>
+  <a href="#config" class="nav-cta">Build Yours</a>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-mesh"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-vignette"></div>
+
+  <!-- Floating BMW car SVG -->
+  <div class="hero-car-wrap">
+   <img class="hero-car" src="https://macote.fr/wp-content/uploads/2024/01/BMW-M5-F90-PNG-NO-BACKGROUND--1024x614.png.webp" alt="BMW M3 Competition">
+        <linearGradient id="carBody" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#e8e8e8"/>
+          <stop offset="40%" stop-color="#c8c8c8"/>
+          <stop offset="100%" stop-color="#505050"/>
+        </linearGradient>
+        <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#d0d0d0"/>
+          <stop offset="100%" stop-color="#707070"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1c69d4" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#0a2040" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="wheelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#505050"/>
+          <stop offset="100%" stop-color="#1a1a1a"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="shadow">
+          <feDropShadow dx="0" dy="15" stdDeviation="20" flood-color="#1c69d4" flood-opacity="0.3"/>
+        </filter>
+      </defs>
+      <!-- Ground shadow -->
+      <ellipse cx="450" cy="355" rx="340" ry="18" fill="rgba(0,0,0,0.4)"/>
+      <!-- Ground line -->
+      <line x1="90" y1="340" x2="810" y2="340" stroke="rgba(28,105,212,0.3)" stroke-width="1"/>
+      <!-- Main body lower -->
+      <path d="M 110 280 Q 90 260 100 240 L 130 200 L 770 200 L 800 240 Q 810 260 790 280 L 720 305 L 180 305 Z" fill="url(#carBody)" filter="url(#shadow)"/>
+      <!-- Roof and cabin -->
+      <path d="M 270 200 Q 290 140 320 130 L 460 120 L 590 130 Q 630 140 650 200 Z" fill="url(#roofGrad)"/>
+      <!-- Windshield -->
+      <path d="M 295 198 Q 310 155 335 142 L 450 132 L 455 132 L 455 198 Z" fill="url(#glassGrad)" opacity="0.85"/>
+      <!-- Rear glass -->
+      <path d="M 595 198 Q 580 155 560 142 L 455 132 L 455 198 Z" fill="url(#glassGrad)" opacity="0.75"/>
+      <!-- A pillar -->
+      <path d="M 295 198 Q 305 170 320 148" stroke="rgba(0,0,0,0.3)" stroke-width="3" fill="none"/>
+      <!-- B pillar -->
+      <path d="M 453 200 L 460 128" stroke="rgba(0,0,0,0.3)" stroke-width="3" fill="none"/>
+      <!-- C pillar -->
+      <path d="M 595 200 Q 585 168 574 145" stroke="rgba(0,0,0,0.3)" stroke-width="3" fill="none"/>
+      <!-- Door lines -->
+      <path d="M 310 205 L 310 295 M 455 205 L 455 300 M 600 205 L 600 295" stroke="rgba(0,0,0,0.15)" stroke-width="1.5" fill="none"/>
+      <!-- Window frames -->
+      <rect x="300" y="150" width="155" height="48" rx="3" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+      <rect x="462" y="150" width="130" height="48" rx="3" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+      <!-- Door handles -->
+      <rect x="370" y="260" width="28" height="6" rx="3" fill="rgba(200,200,200,0.6)"/>
+      <rect x="500" y="260" width="28" height="6" rx="3" fill="rgba(200,200,200,0.5)"/>
+      <!-- Front hood line -->
+      <path d="M 770 200 Q 800 195 810 210 L 800 250 L 780 265" stroke="rgba(255,255,255,0.1)" stroke-width="1" fill="none"/>
+      <!-- BMW kidney grille -->
+      <path d="M 730 222 Q 728 208 745 205 L 770 205 Q 790 205 793 222 Q 795 238 770 240 L 745 240 Q 728 238 730 222 Z" fill="#111" stroke="rgba(200,200,200,0.5)" stroke-width="1"/>
+      <line x1="757" y1="204" x2="757" y2="241" stroke="rgba(200,200,200,0.4)" stroke-width="1.5"/>
+      <!-- Front headlights -->
+      <path d="M 790 215 L 820 218 L 825 235 L 790 238 Z" fill="rgba(255,250,220,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width=".5"/>
+      <ellipse cx="808" cy="226" rx="8" ry="7" fill="rgba(255,250,200,0.4)" filter="url(#glow)"/>
+      <!-- DRL -->
+      <path d="M 795 210 Q 815 208 825 215" stroke="rgba(255,250,180,0.6)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Rear lights -->
+      <path d="M 108 218 L 80 222 L 78 238 L 108 240 Z" fill="rgba(200,30,30,0.4)" stroke="rgba(255,100,100,0.3)" stroke-width=".5"/>
+      <!-- BMW logo on hood -->
+      <circle cx="680" cy="205" r="12" fill="none" stroke="rgba(200,200,200,0.4)" stroke-width="1"/>
+      <!-- Side mirror -->
+      <path d="M 650 215 L 660 210 L 665 220 L 655 225 Z" fill="#909090"/>
+      <path d="M 280 215 L 270 210 L 265 222 L 278 228 Z" fill="#909090"/>
+      <!-- Sill trim -->
+      <rect x="160" y="295" width="570" height="8" rx="2" fill="rgba(100,100,100,0.5)"/>
+      <!-- Wheel arches -->
+      <path d="M 155 305 Q 145 320 150 340 L 310 340 Q 315 320 305 305 Z" fill="url(#carBody)"/>
+      <path d="M 595 305 Q 585 320 590 340 L 750 340 Q 755 320 745 305 Z" fill="url(#carBody)"/>
+      <!-- Wheels - Front -->
+      <circle cx="230" cy="330" r="55" fill="url(#wheelGrad)"/>
+      <circle cx="230" cy="330" r="47" fill="none" stroke="rgba(100,100,100,0.4)" stroke-width="1"/>
+      <circle cx="230" cy="330" r="35" fill="#1a1a1a" stroke="rgba(150,150,150,0.5)" stroke-width="2"/>
+      <circle cx="230" cy="330" r="8" fill="rgba(200,200,200,0.8)"/>
+      <!-- Spokes front -->
+      <line x1="230" y1="295" x2="230" y2="365" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="195" y1="310" x2="265" y2="350" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="195" y1="350" x2="265" y2="310" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="195" y1="330" x2="265" y2="330" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="210" y1="295" x2="250" y2="365" stroke="rgba(180,180,180,0.4)" stroke-width="3"/>
+      <line x1="250" y1="295" x2="210" y2="365" stroke="rgba(180,180,180,0.4)" stroke-width="3"/>
+      <!-- Brake disc -->
+      <circle cx="230" cy="330" r="24" fill="none" stroke="rgba(120,120,120,0.4)" stroke-width="2" stroke-dasharray="4 3"/>
+      <!-- Brake caliper front -->
+      <rect x="248" y="318" width="14" height="24" rx="2" fill="#1c69d4" opacity="0.8"/>
+      <!-- Wheels - Rear -->
+      <circle cx="672" cy="330" r="55" fill="url(#wheelGrad)"/>
+      <circle cx="672" cy="330" r="47" fill="none" stroke="rgba(100,100,100,0.4)" stroke-width="1"/>
+      <circle cx="672" cy="330" r="35" fill="#1a1a1a" stroke="rgba(150,150,150,0.5)" stroke-width="2"/>
+      <circle cx="672" cy="330" r="8" fill="rgba(200,200,200,0.8)"/>
+      <!-- Spokes rear -->
+      <line x1="672" y1="295" x2="672" y2="365" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="637" y1="310" x2="707" y2="350" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="637" y1="350" x2="707" y2="310" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="637" y1="330" x2="707" y2="330" stroke="rgba(180,180,180,0.5)" stroke-width="4"/>
+      <line x1="652" y1="295" x2="692" y2="365" stroke="rgba(180,180,180,0.4)" stroke-width="3"/>
+      <line x1="692" y1="295" x2="652" y2="365" stroke="rgba(180,180,180,0.4)" stroke-width="3"/>
+      <!-- Brake disc rear -->
+      <circle cx="672" cy="330" r="24" fill="none" stroke="rgba(120,120,120,0.4)" stroke-width="2" stroke-dasharray="4 3"/>
+      <!-- Brake caliper rear -->
+      <rect x="690" y="318" width="14" height="24" rx="2" fill="#1c69d4" opacity="0.8"/>
+      <!-- Exhaust tips -->
+      <ellipse cx="135" cy="333" rx="10" ry="7" fill="#111" stroke="rgba(150,150,150,0.4)" stroke-width="1"/>
+      <ellipse cx="152" cy="333" rx="10" ry="7" fill="#111" stroke="rgba(150,150,150,0.4)" stroke-width="1"/>
+      <!-- Diffuser -->
+      <path d="M 108 310 Q 100 325 105 340 L 165 340 L 160 310 Z" fill="rgba(30,30,30,0.9)"/>
+      <!-- Highlight line along car -->
+      <path d="M 130 230 Q 300 210 450 210 Q 600 210 750 222" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" fill="none"/>
+      <!-- Blue underglow -->
+      <ellipse cx="450" cy="345" rx="280" ry="8" fill="rgba(28,105,212,0.2)" filter="blur(4px)"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">The Ultimate Driving Machine</div>
+    <h1 class="hero-title">
+      <span class="word">BEYOND</span>
+      <span class="word">LIMITS</span>
+      <span class="word">AWAIT</span>
+    </h1>
+    <p class="hero-sub">Pure performance. Uncompromising luxury. Born in Munich.</p>
+    <div class="hero-btns">
+      <button class="btn-primary-hero" onclick="document.getElementById('models').scrollIntoView({behavior:'smooth'})">Explore Models</button>
+      <button class="btn-outline-hero" onclick="document.getElementById('config').scrollIntoView({behavior:'smooth'})">Configure Yours</button>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    <span class="scroll-txt">Scroll</span>
+  </div>
+  <div class="hero-corner-text">
+    <p>M3 Competition xDrive</p>
+    <p>510 HP · 3.9s 0-100</p>
+    <p>From $74,900</p>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marq-item">THE ULTIMATE DRIVING MACHINE <span>★</span> SHEER DRIVING PLEASURE <span>★</span> BORN IN MUNICH <span>★</span> PERFORMANCE REDEFINED <span>★</span> M POWER <span>★</span> THE ULTIMATE DRIVING MACHINE <span>★</span> SHEER DRIVING PLEASURE <span>★</span> BORN IN MUNICH <span>★</span> PERFORMANCE REDEFINED <span>★</span> M POWER <span>★</span></div>
+  </div>
+</div>
+
+<!-- MASK REVEAL -->
+<section id="reveal-section">
+  <div class="reveal-sticky">
+    <div class="reveal-bg"></div>
+    <div class="mask-text"><h2>PURE<br>POWER</h2></div>
+    <div class="mask-overlay" id="maskOverlay"></div>
+    <div class="mask-car-reveal" id="maskCarReveal">
+      <!-- Revealed car -->
+      <img class="reveal-car-img" src="https://file.aiquickdraw.com/imgcompressed/img/compressed_b58e5164b0432ac868abce25edacb429.webp" 
+      alt="BMW M4 Reveal">
+        <defs>
+          <linearGradient id="rcb" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2a2a2a"/>
+            <stop offset="100%" stop-color="#0a0a0a"/>
+          </linearGradient>
+          <filter id="rcGlow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="450" cy="285" rx="320" ry="12" fill="rgba(28,105,212,0.4)" filter="blur(8px)"/>
+        <path d="M 130 240 Q 115 225 120 210 L 145 175 L 755 175 L 775 210 Q 785 225 770 240 L 710 260 L 190 260 Z" fill="url(#rcb)" filter="url(#rcGlow)"/>
+        <path d="M 290 175 Q 310 120 338 112 L 452 105 L 562 112 Q 590 120 612 175 Z" fill="#1a1a1a"/>
+        <path d="M 312 173 Q 325 135 345 122 L 450 115 L 450 173 Z" fill="rgba(28,105,212,0.5)"/>
+        <path d="M 588 173 Q 575 135 558 122 L 450 115 L 450 173 Z" fill="rgba(28,105,212,0.4)"/>
+        <circle cx="230" cy="265" r="44" fill="#111" stroke="rgba(28,105,212,0.5)" stroke-width="2"/>
+        <circle cx="230" cy="265" r="30" fill="#0a0a0a"/>
+        <circle cx="230" cy="265" r="7" fill="rgba(28,105,212,0.8)"/>
+        <line x1="230" y1="235" x2="230" y2="295" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <line x1="200" y1="248" x2="260" y2="282" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <line x1="200" y1="282" x2="260" y2="248" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <line x1="200" y1="265" x2="260" y2="265" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <circle cx="672" cy="265" r="44" fill="#111" stroke="rgba(28,105,212,0.5)" stroke-width="2"/>
+        <circle cx="672" cy="265" r="30" fill="#0a0a0a"/>
+        <circle cx="672" cy="265" r="7" fill="rgba(28,105,212,0.8)"/>
+        <line x1="672" y1="235" x2="672" y2="295" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <line x1="642" y1="248" x2="702" y2="282" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <line x1="642" y1="282" x2="702" y2="248" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <line x1="642" y1="265" x2="702" y2="265" stroke="rgba(100,150,255,0.4)" stroke-width="3"/>
+        <path d="M 150 195 Q 145 185 158 182 L 178 182 Q 192 182 194 195 Q 196 207 178 208 L 158 208 Q 144 207 150 195 Z" fill="#111" stroke="rgba(150,150,200,0.3)" stroke-width="0.8"/>
+        <line x1="172" y1="181" x2="172" y2="209" stroke="rgba(150,150,200,0.3)" stroke-width="1"/>
+        <path d="M 190 193 L 215 195 L 218 207 L 190 208 Z" fill="rgba(255,250,200,0.1)"/>
+        <ellipse cx="205" cy="201" rx="6" ry="5" fill="rgba(28,105,212,0.8)" filter="url(#rcGlow)"/>
+        <path d="M 192 188 Q 210 186 218 192" stroke="rgba(28,105,212,0.6)" stroke-width="1.5" fill="none"/>
+        <path d="M 130 185 Q 118 195 118 215 L 138 215" stroke="rgba(28,105,212,0.3)" stroke-width="1" fill="none"/>
+        <path d="M 145 195 Q 140 210 142 228" stroke="rgba(28,105,212,0.2)" stroke-width="1" fill="none"/>
+        <rect x="185" y="240" width="510" height="6" rx="2" fill="rgba(28,105,212,0.1)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section id="specs">
+  <div class="specs-inner">
+    <div class="specs-header">
+      <div class="anim-left">
+        <div class="specs-eyebrow">Engineering Excellence</div>
+        <h2 class="specs-title">Built for<br>Those Who<br><em>Refuse</em> to Wait</h2>
+      </div>
+      <div class="anim-right d1">
+        <p class="specs-desc">Every BMW is engineered to deliver an experience that goes far beyond transportation. From the precision of the engine to the stitching on every seat — perfection is the baseline, not the goal.</p>
+      </div>
+    </div>
+    <div class="specs-numbers anim-up d2">
+      <div class="spec-num">
+        <div class="spec-val">3.9<span>s</span></div>
+        <div class="spec-label">0 to 100 km/h</div>
+        <div class="spec-desc">Brutal acceleration. Instant. Inevitable.</div>
+      </div>
+      <div class="spec-num">
+        <div class="spec-val">510<span>hp</span></div>
+        <div class="spec-label">Maximum Power Output</div>
+        <div class="spec-desc">Twin-turbocharged inline-6. Pure M Power.</div>
+      </div>
+      <div class="spec-num">
+        <div class="spec-val">290<span>km/h</span></div>
+        <div class="spec-label">Electronically Limited Top Speed</div>
+        <div class="spec-desc">The limit is artificial. The engine has more.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HORIZONTAL SCROLL MODELS -->
+<section id="models">
+  <div class="models-header anim-up">
+    <div class="models-eyebrow">The Lineup</div>
+    <h2 class="models-title">Every<br>Drive. Defined.</h2>
+    <p class="models-sub">← Scroll horizontally to explore the full range →</p>
+  </div>
+</section>
+<div id="h-scroll-section">
+  <div class="h-scroll-sticky">
+    <div class="h-scroll-track" id="hScrollTrack">
+
+      <!-- M3 Competition -->
+      <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(28,105,212,.6),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+          <img class="model-car-svg" src="https://pngimg.com/d/bmw_PNG99543.png" alt="BMW M3 Competition">
+              <defs><linearGradient id="mb1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3a3a3a"/><stop offset="100%" stop-color="#111"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="160" ry="8" fill="rgba(28,105,212,0.3)"/>
+              <path d="M 50 115 Q 40 105 45 95 L 65 72 L 335 72 L 355 95 Q 360 105 350 115 L 320 128 L 80 128 Z" fill="url(#mb1)"/>
+              <path d="M 120 72 Q 135 38 155 32 L 200 28 L 248 32 Q 268 38 282 72 Z" fill="#1a1a1a"/>
+              <path d="M 138 71 Q 148 45 162 37 L 200 31 L 200 71 Z" fill="rgba(28,105,212,0.5)"/>
+              <path d="M 262 71 Q 252 45 239 37 L 200 31 L 200 71 Z" fill="rgba(28,105,212,0.4)"/>
+              <circle cx="100" cy="132" r="28" fill="#111" stroke="rgba(28,105,212,0.6)" stroke-width="1.5"/>
+              <circle cx="100" cy="132" r="18" fill="#0a0a0a"/>
+              <line x1="100" y1="114" x2="100" y2="150" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="121" x2="118" y2="143" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="143" x2="118" y2="121" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="132" x2="118" y2="132" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <circle cx="300" cy="132" r="28" fill="#111" stroke="rgba(28,105,212,0.6)" stroke-width="1.5"/>
+              <circle cx="300" cy="132" r="18" fill="#0a0a0a"/>
+              <line x1="300" y1="114" x2="300" y2="150" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="121" x2="318" y2="143" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="143" x2="318" y2="121" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="132" x2="318" y2="132" stroke="rgba(100,150,255,0.5)" stroke-width="2.5"/>
+              <path d="M 330 88 Q 328 82 338 80 L 353 80 Q 363 80 365 88 Q 367 95 353 96 L 338 96 Q 328 95 330 88 Z" fill="#111" stroke="rgba(180,180,200,0.3)" stroke-width="0.8"/>
+              <line x1="347" y1="79" x2="347" y2="97" stroke="rgba(150,150,200,0.3)" stroke-width="1"/>
+              <ellipse cx="357" cy="88" rx="5" ry="4" fill="rgba(28,105,212,0.7)"/>
+              <path d="M 332 83 Q 345 81 355 86" stroke="rgba(28,105,212,0.5)" stroke-width="1.2" fill="none"/>
+              <rect x="85" y="128" width="230" height="4" rx="1" fill="rgba(28,105,212,0.08)"/>
+              <path d="M 50 98 Q 46 100 46 110 L 58 110" stroke="rgba(28,105,212,0.3)" stroke-width="0.8" fill="none"/>
+              <rect x="315" y="122" width="8" height="14" rx="1" fill="rgba(28,105,212,0.7)"/>
+              <rect x="78" y="122" width="8" height="14" rx="1" fill="rgba(28,105,212,0.6)"/>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">M Series</div>
+            <div class="model-name">M3 Competition</div>
+            <div class="model-tagline">The definitive sports sedan</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">503hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.9s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">xDrive</div><div class="mstat-lbl">Drivetrain</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$75,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M5 -->
+      <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(180,50,50,.5),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+             <img class="model-car-svg" src="https://www.freeiconspng.com/uploads/download-bmw-car-png-image-0.png" alt="BMW M5 CS">
+              <defs><linearGradient id="mb2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2a1a1a"/><stop offset="100%" stop-color="#0d0808"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="160" ry="8" fill="rgba(200,50,50,0.25)"/>
+              <path d="M 45 118 Q 35 107 40 96 L 58 70 L 340 70 L 358 96 Q 363 107 353 118 L 318 132 L 82 132 Z" fill="url(#mb2)"/>
+              <path d="M 115 70 Q 128 32 148 26 L 200 22 L 252 26 Q 272 32 286 70 Z" fill="#150a0a"/>
+              <path d="M 133 69 Q 143 40 157 32 L 200 25 L 200 69 Z" fill="rgba(180,40,40,0.4)"/>
+              <path d="M 267 69 Q 257 40 244 32 L 200 25 L 200 69 Z" fill="rgba(180,40,40,0.35)"/>
+              <circle cx="97" cy="136" r="29" fill="#0d0808" stroke="rgba(200,50,50,0.5)" stroke-width="1.5"/>
+              <circle cx="97" cy="136" r="19" fill="#080505"/>
+              <line x1="97" y1="117" x2="97" y2="155" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="78" y1="125" x2="116" y2="147" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="78" y1="147" x2="116" y2="125" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="78" y1="136" x2="116" y2="136" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <circle cx="305" cy="136" r="29" fill="#0d0808" stroke="rgba(200,50,50,0.5)" stroke-width="1.5"/>
+              <circle cx="305" cy="136" r="19" fill="#080505"/>
+              <line x1="305" y1="117" x2="305" y2="155" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="286" y1="125" x2="324" y2="147" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="286" y1="147" x2="324" y2="125" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="286" y1="136" x2="324" y2="136" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <rect x="320" y="118" width="9" height="16" rx="1" fill="rgba(200,50,50,0.6)"/>
+              <rect x="73" y="118" width="9" height="16" rx="1" fill="rgba(200,50,50,0.5)"/>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">M Series</div>
+            <div class="model-name">M5 CS</div>
+            <div class="model-tagline">The super sedan. Redefined.</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">627hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.0s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">RWD</div><div class="mstat-lbl">Drivetrain</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$142,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- i4 M50 -->
+      <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(0,200,150,.4),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+             <img class="model-car-svg" src="compressed_275983c210975d5b779cc3dcf7f97917.webp" alt="BMW i4 M50">
+              <defs><linearGradient id="mb3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0d1f1a"/><stop offset="100%" stop-color="#050d0a"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="158" ry="8" fill="rgba(0,200,150,0.2)"/>
+              <path d="M 52 116 Q 42 105 47 95 L 64 72 L 335 72 L 352 95 Q 357 105 348 116 L 316 130 L 84 130 Z" fill="url(#mb3)"/>
+              <path d="M 122 72 Q 136 36 155 30 L 200 26 L 248 30 Q 267 36 280 72 Z" fill="#081510"/>
+              <path d="M 140 71 Q 150 43 163 35 L 200 29 L 200 71 Z" fill="rgba(0,200,150,0.35)"/>
+              <path d="M 261 71 Q 251 43 238 35 L 200 29 L 200 71 Z" fill="rgba(0,200,150,0.3)"/>
+              <circle cx="100" cy="133" r="28" fill="#050d0a" stroke="rgba(0,200,150,0.5)" stroke-width="1.5"/>
+              <circle cx="100" cy="133" r="18" fill="#030808"/>
+              <line x1="100" y1="115" x2="100" y2="151" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="122" x2="118" y2="144" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="144" x2="118" y2="122" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="133" x2="118" y2="133" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <circle cx="300" cy="133" r="28" fill="#050d0a" stroke="rgba(0,200,150,0.5)" stroke-width="1.5"/>
+              <circle cx="300" cy="133" r="18" fill="#030808"/>
+              <line x1="300" y1="115" x2="300" y2="151" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="122" x2="318" y2="144" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="144" x2="318" y2="122" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="133" x2="318" y2="133" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <rect x="316" y="120" width="8" height="14" rx="1" fill="rgba(0,200,150,0.5)"/>
+              <rect x="76" y="120" width="8" height="14" rx="1" fill="rgba(0,200,150,0.45)"/>
+              <text x="200" y="115" text-anchor="middle" font-family="Barlow Condensed" font-size="10" fill="rgba(0,200,150,0.4)" letter-spacing="3">ELECTRIC</text>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">Electric · i Series</div>
+            <div class="model-name">i4 M50</div>
+            <div class="model-tagline">Electric performance. Zero compromise.</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">544hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.9s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">510km</div><div class="mstat-lbl">Range</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$70,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+       <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(180,50,50,.5),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+             <img class="model-car-svg" src="https://www.freeiconspng.com/uploads/download-bmw-car-png-image-0.png" alt="BMW M5 CS">
+              <defs><linearGradient id="mb2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2a1a1a"/><stop offset="100%" stop-color="#0d0808"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="160" ry="8" fill="rgba(200,50,50,0.25)"/>
+              <path d="M 45 118 Q 35 107 40 96 L 58 70 L 340 70 L 358 96 Q 363 107 353 118 L 318 132 L 82 132 Z" fill="url(#mb2)"/>
+              <path d="M 115 70 Q 128 32 148 26 L 200 22 L 252 26 Q 272 32 286 70 Z" fill="#150a0a"/>
+              <path d="M 133 69 Q 143 40 157 32 L 200 25 L 200 69 Z" fill="rgba(180,40,40,0.4)"/>
+              <path d="M 267 69 Q 257 40 244 32 L 200 25 L 200 69 Z" fill="rgba(180,40,40,0.35)"/>
+              <circle cx="97" cy="136" r="29" fill="#0d0808" stroke="rgba(200,50,50,0.5)" stroke-width="1.5"/>
+              <circle cx="97" cy="136" r="19" fill="#080505"/>
+              <line x1="97" y1="117" x2="97" y2="155" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="78" y1="125" x2="116" y2="147" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="78" y1="147" x2="116" y2="125" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="78" y1="136" x2="116" y2="136" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <circle cx="305" cy="136" r="29" fill="#0d0808" stroke="rgba(200,50,50,0.5)" stroke-width="1.5"/>
+              <circle cx="305" cy="136" r="19" fill="#080505"/>
+              <line x1="305" y1="117" x2="305" y2="155" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="286" y1="125" x2="324" y2="147" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="286" y1="147" x2="324" y2="125" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <line x1="286" y1="136" x2="324" y2="136" stroke="rgba(220,80,80,0.5)" stroke-width="2.5"/>
+              <rect x="320" y="118" width="9" height="16" rx="1" fill="rgba(200,50,50,0.6)"/>
+              <rect x="73" y="118" width="9" height="16" rx="1" fill="rgba(200,50,50,0.5)"/>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">M Series</div>
+            <div class="model-name">M5 CS</div>
+            <div class="model-tagline">The super sedan. Redefined.</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">627hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.0s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">RWD</div><div class="mstat-lbl">Drivetrain</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$142,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- i4 M50 -->
+      <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(0,200,150,.4),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+             <img class="model-car-svg" src="compressed_275983c210975d5b779cc3dcf7f97917.webp" alt="BMW i4 M50">
+              <defs><linearGradient id="mb3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0d1f1a"/><stop offset="100%" stop-color="#050d0a"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="158" ry="8" fill="rgba(0,200,150,0.2)"/>
+              <path d="M 52 116 Q 42 105 47 95 L 64 72 L 335 72 L 352 95 Q 357 105 348 116 L 316 130 L 84 130 Z" fill="url(#mb3)"/>
+              <path d="M 122 72 Q 136 36 155 30 L 200 26 L 248 30 Q 267 36 280 72 Z" fill="#081510"/>
+              <path d="M 140 71 Q 150 43 163 35 L 200 29 L 200 71 Z" fill="rgba(0,200,150,0.35)"/>
+              <path d="M 261 71 Q 251 43 238 35 L 200 29 L 200 71 Z" fill="rgba(0,200,150,0.3)"/>
+              <circle cx="100" cy="133" r="28" fill="#050d0a" stroke="rgba(0,200,150,0.5)" stroke-width="1.5"/>
+              <circle cx="100" cy="133" r="18" fill="#030808"/>
+              <line x1="100" y1="115" x2="100" y2="151" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="122" x2="118" y2="144" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="144" x2="118" y2="122" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="82" y1="133" x2="118" y2="133" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <circle cx="300" cy="133" r="28" fill="#050d0a" stroke="rgba(0,200,150,0.5)" stroke-width="1.5"/>
+              <circle cx="300" cy="133" r="18" fill="#030808"/>
+              <line x1="300" y1="115" x2="300" y2="151" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="122" x2="318" y2="144" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="144" x2="318" y2="122" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <line x1="282" y1="133" x2="318" y2="133" stroke="rgba(0,220,150,0.5)" stroke-width="2.5"/>
+              <rect x="316" y="120" width="8" height="14" rx="1" fill="rgba(0,200,150,0.5)"/>
+              <rect x="76" y="120" width="8" height="14" rx="1" fill="rgba(0,200,150,0.45)"/>
+              <text x="200" y="115" text-anchor="middle" font-family="Barlow Condensed" font-size="10" fill="rgba(0,200,150,0.4)" letter-spacing="3">ELECTRIC</text>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">Electric · i Series</div>
+            <div class="model-name">i4 M50</div>
+            <div class="model-tagline">Electric performance. Zero compromise.</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">544hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.9s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">510km</div><div class="mstat-lbl">Range</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$70,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+
+      <!-- X5 M -->
+      <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(150,100,20,.4),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+             <img class="model-car-svg" src="https://pngimg.com/d/bmw_PNG1689.png" alt="BMW X5 M Competition">
+              <defs><linearGradient id="mb4" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1a1505"/><stop offset="100%" stop-color="#0d0a03"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="165" ry="9" fill="rgba(180,130,30,0.2)"/>
+              <!-- SUV body - taller -->
+              <path d="M 40 120 Q 30 108 36 96 L 55 68 L 345 68 L 364 96 Q 370 108 360 120 L 325 140 L 75 140 Z" fill="url(#mb4)"/>
+              <!-- SUV roof - flat/tall -->
+              <path d="M 110 68 Q 115 30 135 24 L 200 20 L 265 24 Q 285 30 290 68 Z" fill="#100e02"/>
+              <path d="M 128 67 Q 132 38 148 30 L 200 24 L 200 67 Z" fill="rgba(180,130,30,0.3)"/>
+              <path d="M 272 67 Q 268 38 252 30 L 200 24 L 200 67 Z" fill="rgba(180,130,30,0.25)"/>
+              <!-- Bigger wheels for SUV -->
+              <circle cx="97" cy="140" r="33" fill="#0d0a03" stroke="rgba(180,130,30,0.5)" stroke-width="1.5"/>
+              <circle cx="97" cy="140" r="22" fill="#080700"/>
+              <line x1="97" y1="118" x2="97" y2="162" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <line x1="75" y1="129" x2="119" y2="151" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <line x1="75" y1="151" x2="119" y2="129" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <line x1="75" y1="140" x2="119" y2="140" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <circle cx="305" cy="140" r="33" fill="#0d0a03" stroke="rgba(180,130,30,0.5)" stroke-width="1.5"/>
+              <circle cx="305" cy="140" r="22" fill="#080700"/>
+              <line x1="305" y1="118" x2="305" y2="162" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <line x1="283" y1="129" x2="327" y2="151" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <line x1="283" y1="151" x2="327" y2="129" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <line x1="283" y1="140" x2="327" y2="140" stroke="rgba(200,160,40,0.5)" stroke-width="3"/>
+              <rect x="323" y="127" width="10" height="18" rx="1" fill="rgba(180,130,30,0.6)"/>
+              <rect x="70" y="127" width="10" height="18" rx="1" fill="rgba(180,130,30,0.5)"/>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">X Series · SAV</div>
+            <div class="model-name">X5 M Competition</div>
+            <div class="model-tagline">The M that rules every road.</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">617hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.8s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">xDrive</div><div class="mstat-lbl">Drivetrain</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$109,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M8 Gran Coupe -->
+      <div class="model-card">
+        <div class="model-card-inner">
+          <div class="model-img">
+            <div class="model-img-glow" style="background:radial-gradient(circle,rgba(200,200,200,.2),transparent);top:-50px;left:50%;transform:translateX(-50%)"></div>
+            <img class="model-car-svg" src="https://www.pngarts.com/files/4/BMW-Transparent-Background-PNG.png" alt="BMW M8 Gran Coupé">
+              <defs><linearGradient id="mb5" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#252525"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient></defs>
+              <ellipse cx="200" cy="158" rx="162" ry="8" fill="rgba(200,200,200,0.15)"/>
+              <!-- Gran coupe - very low, sleek -->
+              <path d="M 48 122 Q 38 108 44 94 L 62 66 L 338 66 L 356 94 Q 362 108 352 122 L 318 135 L 82 135 Z" fill="url(#mb5)"/>
+              <!-- Very low roofline for gran coupe -->
+              <path d="M 140 66 Q 155 22 172 16 L 200 13 L 230 16 Q 248 22 264 66 Z" fill="#141414"/>
+              <path d="M 155 65 Q 163 30 174 21 L 200 16 L 200 65 Z" fill="rgba(200,200,200,0.2)"/>
+              <path d="M 246 65 Q 238 30 227 21 L 200 16 L 200 65 Z" fill="rgba(200,200,200,0.15)"/>
+              <circle cx="96" cy="135" r="27" fill="#0a0a0a" stroke="rgba(200,200,200,0.4)" stroke-width="1.5"/>
+              <circle cx="96" cy="135" r="17" fill="#050505"/>
+              <line x1="96" y1="118" x2="96" y2="152" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <line x1="79" y1="126" x2="113" y2="144" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <line x1="79" y1="144" x2="113" y2="126" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <line x1="79" y1="135" x2="113" y2="135" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <circle cx="304" cy="135" r="27" fill="#0a0a0a" stroke="rgba(200,200,200,0.4)" stroke-width="1.5"/>
+              <circle cx="304" cy="135" r="17" fill="#050505"/>
+              <line x1="304" y1="118" x2="304" y2="152" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <line x1="287" y1="126" x2="321" y2="144" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <line x1="287" y1="144" x2="321" y2="126" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <line x1="287" y1="135" x2="321" y2="135" stroke="rgba(220,220,220,0.5)" stroke-width="2.5"/>
+              <rect x="320" y="120" width="8" height="14" rx="1" fill="rgba(200,200,200,0.5)"/>
+              <rect x="74" y="120" width="8" height="14" rx="1" fill="rgba(200,200,200,0.45)"/>
+              <!-- Sleek highlight line -->
+              <path d="M 65 100 Q 200 90 335 100" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+            </svg>
+          </div>
+          <div class="model-info">
+            <div class="model-series">M Series · Gran Coupé</div>
+            <div class="model-name">M8 Gran Coupé</div>
+            <div class="model-tagline">Luxury and performance, inseparable.</div>
+            <div class="model-stats">
+              <div class="mstat"><div class="mstat-val">617hp</div><div class="mstat-lbl">Power</div></div>
+              <div class="mstat"><div class="mstat-val">3.2s</div><div class="mstat-lbl">0-100</div></div>
+              <div class="mstat"><div class="mstat-val">xDrive</div><div class="mstat-lbl">Drivetrain</div></div>
+            </div>
+            <div class="model-price">
+              <div class="mprice"><span class="mprice-from">Starting from</span>$130,000</div>
+              <a href="#config" class="model-btn">Configure</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end track -->
+  </div>
+</div>
+
+<!-- PARALLAX QUOTE -->
+<section id="parallax-section">
+  <div class="parallax-bg" id="parallaxBg"></div>
+  <div class="float-num fn1">M</div>
+  <div class="float-num fn2">∞</div>
+  <div class="parallax-lines">
+    <div class="p-line" style="top:25%"></div>
+    <div class="p-line" style="top:50%"></div>
+    <div class="p-line" style="top:75%"></div>
+  </div>
+  <div class="parallax-content">
+    <div class="pq-label">M Philosophy</div>
+    <p class="pq-quote">"We don't build cars for people who want to get from <strong>A to B.</strong> We build them for people who <strong>live for the road between.</strong>"</p>
+    <div class="pq-attr">— BMW M Division, Munich</div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section id="tech">
+  <div class="tech-inner">
+    <div class="tech-layout">
+      <div class="tech-visual anim-left">
+        <div class="tech-rings">
+          <div class="t-ring"></div>
+          <div class="t-ring"></div>
+          <div class="t-ring"></div>
+          <div class="t-ring"></div>
+        </div>
+        <!-- Dots on rings -->
+        <div class="tech-dot" style="position:absolute;top:50%;left:50%;margin-left:-130px;margin-top:-3px"></div>
+        <div class="tech-dot" style="position:absolute;top:50%;left:50%;margin-top:-95px;margin-left:-3px;width:7px;height:7px"></div>
+        <div class="tech-dot" style="position:absolute;top:50%;left:50%;margin-left:125px;margin-top:-3px;width:5px;height:5px;opacity:.6"></div>
+        <div class="tech-center">M</div>
+      </div>
+      <div class="tech-content anim-right d1">
+        <div class="tech-eyebrow">Bavarian Engineering</div>
+        <h2>Technology<br>Rewritten</h2>
+        <p>From the M TwinPower Turbo engine to the curved Interaction Bar, every BMW system is engineered with one goal: to make you feel something others can only promise.</p>
+        <div class="tech-features">
+          <div class="tf">
+            <div class="tf-icon">⚡</div>
+            <div><div class="tf-title">M TwinPower Turbo</div><div class="tf-desc">Twin-scroll turbocharging delivers instant torque across the entire rev range. No turbo lag. No compromise.</div></div>
+          </div>
+          <div class="tf">
+            <div class="tf-icon">🧠</div>
+            <div><div class="tf-title">BMW Operating System 9</div><div class="tf-desc">Curved touchscreen, gesture control, and iDrive — a cockpit that responds to you, not the other way around.</div></div>
+          </div>
+          <div class="tf">
+            <div class="tf-icon">🔮</div>
+            <div><div class="tf-title">M Adaptive Suspension</div><div class="tf-desc">Reads road conditions 100× per second. Adjusts in milliseconds. You feel the road — never the bumps.</div></div>
+          </div>
+          <div class="tf">
+            <div class="tf-icon">🛡️</div>
+            <div><div class="tf-title">BMW ConnectedDrive</div><div class="tf-desc">Remote Services, Real-time traffic, and proactive safety. Your car thinks ahead — so you don't have to.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CINEMATIC -->
+<section id="cinematic">
+  <div class="cinematic-bg"></div>
+  <div class="cinematic-grid"></div>
+  <div class="cinematic-content anim-up">
+    <div class="cin-label">The M Experience</div>
+    <h2 class="cin-title">Feel the<br><span class="blue">Road.</span><br>Own the<br>Moment.</h2>
+    <div class="cin-sub">Track days · M Driving Academy · M Town</div>
+    <div class="cin-btns">
+      <button class="btn-primary-hero" onclick="alert('Test drive booking coming soon!')">Book a Test Drive</button>
+      <button class="btn-outline-hero">Visit M Town</button>
+    </div>
+  </div>
+  <!-- Car at bottom of cinematic -->
+   <img class="model-car-svg" src="https://cdn.pngedits.com/uploads/preview/bmw-transparent-background-png-image-11623120441abzoubzitc.png" alt="BMW M3">
+    <defs>
+      <linearGradient id="cg1" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1c3060"/>
+        <stop offset="100%" stop-color="#050510"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="500" cy="268" rx="400" ry="12" fill="rgba(28,105,212,0.3)"/>
+    <path d="M 100 210 Q 80 190 90 170 L 125 132 L 875 132 L 910 170 Q 920 190 900 210 L 840 232 L 160 232 Z" fill="url(#cg1)"/>
+    <path d="M 290 132 Q 318 60 350 48 L 500 40 L 652 48 Q 684 60 714 132 Z" fill="#08101e"/>
+    <path d="M 315 130 Q 335 72 360 56 L 500 48 L 500 130 Z" fill="rgba(28,105,212,0.3)"/>
+    <path d="M 686 130 Q 666 72 641 56 L 500 48 L 500 130 Z" fill="rgba(28,105,212,0.25)"/>
+    <circle cx="200" cy="238" r="52" fill="#050510" stroke="rgba(28,105,212,0.5)" stroke-width="2"/>
+    <circle cx="200" cy="238" r="34" fill="#030308"/>
+    <line x1="200" y1="204" x2="200" y2="272" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <line x1="166" y1="220" x2="234" y2="256" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <line x1="166" y1="256" x2="234" y2="220" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <line x1="166" y1="238" x2="234" y2="238" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <circle cx="800" cy="238" r="52" fill="#050510" stroke="rgba(28,105,212,0.5)" stroke-width="2"/>
+    <circle cx="800" cy="238" r="34" fill="#030308"/>
+    <line x1="800" y1="204" x2="800" y2="272" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <line x1="766" y1="220" x2="834" y2="256" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <line x1="766" y1="256" x2="834" y2="220" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+    <line x1="766" y1="238" x2="834" y2="238" stroke="rgba(28,105,212,0.5)" stroke-width="4"/>
+  </svg>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header anim-up">
+    <div>
+      <div class="gallery-eyebrow">Gallery</div>
+      <h2 class="gallery-title">Art in<br>Motion</h2>
+    </div>
+    <div class="gallery-sub">Every angle is a statement.<br>Every line is intentional.</div>
+  </div>
+  <div class="gallery-grid anim-up d1">
+    <div class="g-item g-large">
+      <div class="g-bg g1" style="inset:0;position:absolute;display:flex;align-items:center;justify-content:center">
+        <span class="g-icon" style="font-size:8rem">🏎️</span>
+      </div>
+      <div class="g-item-label"><span>M3 · Track Edition</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-bg g2" style="inset:0;position:absolute;display:flex;align-items:center;justify-content:center">
+        <span class="g-icon">🌃</span>
+      </div>
+      <div class="g-item-label"><span>M8 · Night Run</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-bg g3" style="inset:0;position:absolute;display:flex;align-items:center;justify-content:center">
+        <span class="g-icon">⚡</span>
+      </div>
+      <div class="g-item-label"><span>i4 · Electric Era</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-bg g4" style="inset:0;position:absolute;display:flex;align-items:center;justify-content:center">
+        <span class="g-icon">🏔️</span>
+      </div>
+      <div class="g-item-label"><span>X5M · Alpine</span></div>
+    </div>
+    <div class="g-item">
+      <div class="g-bg g5" style="inset:0;position:absolute;display:flex;align-items:center;justify-content:center">
+        <span class="g-icon">🎯</span>
+      </div>
+      <div class="g-item-label"><span>M Division · Munich</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONFIGURATOR -->
+<section id="config">
+  <div class="config-bg-glow"></div>
+  <div class="config-inner anim-up">
+    <div class="config-eyebrow">Build Yours</div>
+    <h2 class="config-title">Make It<br>Yours</h2>
+    <p class="config-sub">Choose your color, your engine, your interior. Every BMW is as unique as the person behind the wheel. Start building your perfect machine.</p>
+    <div class="color-selector">
+      <div class="color-dot active" style="background:#1a1a1a" data-name="Black Sapphire" onclick="setColor('#1a1a1a','#111')"></div>
+      <div class="color-dot" style="background:#e8e8e8" data-name="Alpine White" onclick="setColor('#e0e0e0','#ccc')"></div>
+      <div class="color-dot" style="background:#1c69d4" data-name="Portimao Blue" onclick="setColor('#1c69d4','#0a3580')"></div>
+      <div class="color-dot" style="background:#8b0000" data-name="Toronto Red" onclick="setColor('#8b0000','#500')"></div>
+      <div class="color-dot" style="background:#2d5a27" data-name="Dravit Grey" onclick="setColor('#2d5a27','#1a3a18')"></div>
+      <div class="color-dot" style="background:#b8943f" data-name="Vegas Gold" onclick="setColor('#b8943f','#8a6a20')"></div>
+      <div class="color-dot" style="background:#505050" data-name="Frozen Dark" onclick="setColor('#505050','#2a2a2a')"></div>
+    </div>
+    <div class="config-car-display">
+      <svg class="config-car" id="configCar" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="cfg" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2a2a2a" id="cfgStop1"/>
+            <stop offset="100%" stop-color="#111" id="cfgStop2"/>
+          </linearGradient>
+          <filter id="cfgGlow"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <ellipse cx="350" cy="265" rx="280" ry="10" fill="rgba(28,105,212,0.25)"/>
+        <ellipse cx="350" cy="268" rx="220" ry="6" id="cfgShadow" fill="rgba(28,105,212,0.2)"/>
+        <path d="M 78 195 Q 62 178 68 160 L 92 125 L 608 125 L 632 160 Q 638 178 622 195 L 578 215 L 122 215 Z" fill="url(#cfg)"/>
+        <path d="M 210 125 Q 230 72 255 63 L 350 58 L 445 63 Q 470 72 490 125 Z" fill="#111" id="cfgRoof"/>
+        <path d="M 228 123 Q 243 80 262 70 L 350 62 L 350 123 Z" fill="rgba(28,105,212,0.5)"/>
+        <path d="M 472 123 Q 457 80 438 70 L 350 62 L 350 123 Z" fill="rgba(28,105,212,0.4)"/>
+        <circle cx="160" cy="218" r="42" fill="#111" stroke="rgba(28,105,212,0.5)" stroke-width="1.5"/>
+        <circle cx="160" cy="218" r="27" fill="#080808"/>
+        <line x1="160" y1="191" x2="160" y2="245" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <line x1="133" y1="204" x2="187" y2="232" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <line x1="133" y1="232" x2="187" y2="204" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <line x1="133" y1="218" x2="187" y2="218" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <circle cx="540" cy="218" r="42" fill="#111" stroke="rgba(28,105,212,0.5)" stroke-width="1.5"/>
+        <circle cx="540" cy="218" r="27" fill="#080808"/>
+        <line x1="540" y1="191" x2="540" y2="245" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <line x1="513" y1="204" x2="567" y2="232" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <line x1="513" y1="232" x2="567" y2="204" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <line x1="513" y1="218" x2="567" y2="218" stroke="rgba(100,150,255,0.5)" stroke-width="3"/>
+        <path d="M 595 150 Q 591 138 607 135 L 628 135 Q 645 135 647 150 Q 649 163 628 164 L 607 164 Q 591 163 595 150 Z" fill="#111" stroke="rgba(200,200,220,0.3)" stroke-width="0.8"/>
+        <line x1="617" y1="134" x2="617" y2="165" stroke="rgba(150,150,200,0.3)" stroke-width="1"/>
+        <ellipse cx="630" cy="150" rx="8" ry="6" fill="rgba(28,105,212,0.7)"/>
+        <path d="M 597 143 Q 614 141 626 148" stroke="rgba(28,105,212,0.5)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M 80 163 Q 68 175 68 195 L 88 195" stroke="rgba(28,105,212,0.3)" stroke-width="1" fill="none"/>
+        <rect x="518" y="204" width="11" height="18" rx="1" fill="rgba(28,105,212,0.7)"/>
+        <rect x="124" y="204" width="11" height="18" rx="1" fill="rgba(28,105,212,0.6)"/>
+        <path d="M 90 168 Q 350 155 610 168" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+    <button class="btn-primary-hero" style="font-size:.9rem;padding:1rem 3rem;letter-spacing:.2em" onclick="alert('Configurator started!')">Start Full Configurator →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-logo-area">
+        <div class="f-logo">BMW</div>
+        <p>Since 1916, we have been building machines that make your heart race. From Munich to the world — the pursuit of perfection never ends.</p>
+      </div>
+      <div class="f-col">
+        <h5>Models</h5>
+        <ul>
+          <li><a href="#">M Series</a></li>
+          <li><a href="#">i Series (Electric)</a></li>
+          <li><a href="#">X Series (SAV)</a></li>
+          <li><a href="#">3 Series</a></li>
+          <li><a href="#">5 Series</a></li>
+          <li><a href="#">7 Series</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h5>Ownership</h5>
+        <ul>
+          <li><a href="#">BMW Financial Services</a></li>
+          <li><a href="#">Service & Maintenance</a></li>
+          <li><a href="#">BMW ConnectedDrive</a></li>
+          <li><a href="#">M Driving Academy</a></li>
+          <li><a href="#">Find a Dealer</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About BMW Group</a></li>
+          <li><a href="#">Sustainability</a></li>
+          <li><a href="#">Innovation Lab</a></li>
+          <li><a href="#">Press & Media</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 BMW AG. All rights reserved. Concept website — created for portfolio purposes.</p>
+      <div class="footer-socials">
+        <div class="fsoc">𝕏</div>
+        <div class="fsoc">in</div>
+        <div class="fsoc">▶</div>
+        <div class="fsoc">📸</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────
+const cur = document.getElementById('cursor');
+const curT = document.getElementById('cursor-trail');
+let mx=0,my=0,tx=0,ty=0;
+document.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.left=mx+'px'; cur.style.top=my+'px';
+});
+(function animCursor(){
+  tx+=(mx-tx)*.1; ty+=(my-ty)*.1;
+  curT.style.left=tx+'px'; curT.style.top=ty+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('button,a,.model-card,.g-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';curT.style.transform='translate(-50%,-50%) scale(1.5)'});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';curT.style.transform='translate(-50%,-50%) scale(1)'});
+});
+
+// ── LOADER ──────────────────────────────────────────────
+setTimeout(()=>document.getElementById('loader').classList.add('hide'), 2800);
+
+// ── NAV ─────────────────────────────────────────────────
+// Navbar is always visible with background
+
+// ── HERO CANVAS (particle field) ────────────────────────
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let particles=[], W, H;
+function resize(){W=canvas.width=innerWidth; H=canvas.height=innerHeight;}
+resize(); window.addEventListener('resize',resize);
+for(let i=0;i<120;i++){
+  particles.push({
+    x:Math.random()*2000-1000, y:Math.random()*1000-500,
+    z:Math.random()*1000,
+    speed:0.3+Math.random()*0.4
+  });
+}
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    p.z -= p.speed;
+    if(p.z<=0){p.z=1000; p.x=Math.random()*2000-1000; p.y=Math.random()*1000-500;}
+    const scale=1000/p.z;
+    const sx=p.x*scale+W/2, sy=p.y*scale+H/2;
+    const size=Math.max(0.1, 1.5*scale);
+    const alpha=Math.min(1,(1000-p.z)/800)*0.6;
+    if(sx>0&&sx<W&&sy>0&&sy<H){
+      ctx.beginPath();
+      ctx.arc(sx,sy,size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,200,255,${alpha})`;
+      ctx.fill();
+    }
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── MASK REVEAL ─────────────────────────────────────────
+const revealSec = document.getElementById('reveal-section');
+const maskOverlay = document.getElementById('maskOverlay');
+const maskCarReveal = document.getElementById('maskCarReveal');
+function updateMask(){
+  if(!revealSec) return;
+  const rect=revealSec.getBoundingClientRect();
+  const progress=Math.max(0,Math.min(1,-rect.top/(rect.height-innerHeight)));
+  // 0-0.5: mask slides up revealing text; 0.5-1: car fades in
+  if(progress<0.5){
+    const p=progress*2;
+    maskOverlay.style.transform=`scaleY(${1-p})`;
+    maskCarReveal.style.opacity=0;
+  } else {
+    maskOverlay.style.transform='scaleY(0)';
+    const p=(progress-0.5)*2;
+    maskCarReveal.style.opacity=p;
+  }
+}
+
+// ── HORIZONTAL SCROLL ───────────────────────────────────
+const hScrollSec = document.getElementById('h-scroll-section');
+const hTrack = document.getElementById('hScrollTrack');
+function updateHScroll(){
+  if(!hScrollSec) return;
+  const rect=hScrollSec.getBoundingClientRect();
+  const progress=Math.max(0,Math.min(1,-rect.top/(rect.height-innerHeight)));
+  const maxTranslate=hTrack.scrollWidth-innerWidth;
+  hTrack.style.transform=`translateX(-${progress*maxTranslate}px)`;
+}
+
+// ── PARALLAX ────────────────────────────────────────────
+const parBg = document.getElementById('parallaxBg');
+const parSec = document.getElementById('parallax-section');
+function updateParallax(){
+  if(!parSec) return;
+  const rect=parSec.getBoundingClientRect();
+  const center=(rect.top+rect.bottom)/2-innerHeight/2;
+  const pct=center/innerHeight;
+  if(parBg) parBg.style.transform=`translateY(${pct*60}px)`;
+}
+
+// ── SCROLL HANDLER ──────────────────────────────────────
+window.addEventListener('scroll',()=>{
+  updateMask();
+  updateHScroll();
+  updateParallax();
+  // Reveal animations
+  document.querySelectorAll('.anim-up,.anim-left,.anim-right').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<innerHeight*0.88) el.classList.add('in');
+  });
+}, {passive:true});
+// Init on load
+setTimeout(()=>{
+  updateHScroll();
+  updateParallax();
+  document.querySelectorAll('.anim-up,.anim-left,.anim-right').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<innerHeight*0.88) el.classList.add('in');
+  });
+},100);
+
+// ── COLOR CONFIGURATOR ──────────────────────────────────
+function setColor(c1,c2){
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('cfgStop1').setAttribute('stop-color',c1);
+  document.getElementById('cfgStop2').setAttribute('stop-color',c2);
+  document.getElementById('cfgShadow').setAttribute('fill',`rgba(28,105,212,0.2)`);
+  document.getElementById('configCar').style.filter=`drop-shadow(0 20px 60px ${c1}88)`;
+}
+</script>
+</body>
+</html>
